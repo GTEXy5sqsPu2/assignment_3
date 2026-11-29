@@ -1,95 +1,36 @@
 class Panel {
-    constructor(Data) {
+    constructor(registry, data) {
         this.songs = [];
-        if (Data == null) {
-            this.Id = Id.GetId('panel');
-            this.shown = true;
-            return;
+        this.shown = true;
+
+        if (data)
+        {
+            this.songs = data.songs;
+            this.shown = data.shown;
         }
-        this.Id = Data.Id;
-        this.shown = Data.shown;
-        
-        this.AddRawSongs(Data.songs);
+
+        this.dragger = new Draggable("#drag-template", (e) => {
+            console.log("Dragged");
+        }, () => {});
+
     }
 
-    static GetPanel(Id) {
-        return app.playlists.find(x => x.Id === Id);
-    }
-
-    static SetPanel(Id, Panel) {
-        let index = app.playlists.findIndex(x => x.Id === Id);
-        app.playlists[index] = Panel;
-    }
-
-
-    static Toggle(Id) {
-        Panel.GetPanel(Id).Toggle();
-    }
-
-    static StartDrag(Id, e) {
-        Panel.GetPanel(Id).StartDrag(e);
-    }
-    
-    static Drag(Id, e) {
-        Panel.GetPanel(Id).Drag(e);
-    }
-    
-    static StopDrag(Id, e) {
-        Panel.GetPanel(Id).StopDrag(e);
-    }
-
-    AddRawSongs(Songs) {
-        Songs.forEach(song => {
-            Id.GetId('song'); //discard, Will be an issue later.
-            this.songs.push(new Song(song));
-        });
-    }
-
-    AddSong(Song) {
-        this.songs.push(Song);
-    }
-
-    Toggle() {
+    Toogle() {
         this.shown = !this.shown;
-        App.Draw();
     }
 
-    StartDrag(e) {
-        document.onmouseup = (n) => { Panel.StopDrag(this.Id, n) };
-        document.onmousemove = (n) => { Panel.Drag(this.Id, n) };
-
-        this.Dragger = Common.CloneTemplate("#drag-template");
-        document.body.appendChild(this.Dragger);
-        
-        this.RecalculateDrag(e);
+    AddSong(id) {
+        this.songs.push(id);
     }
 
-    Drag(e) {
-        this.RecalculateDrag(e);
-    }
+    Draw(X, Y, Width, Height, Parent, registry) {
+        const sidenavlist = document.querySelector("#sidenav-list");
 
-    RecalculateDrag(e) {
-        this.Dragger.style.top = (e.clientY - (this.Dragger.offsetHeight / 2))+ "px";
-        this.Dragger.style.left = (e.clientX - (this.Dragger.offsetWidth / 2)) + "px";
-        App.ShowFakeModal(e.clientX, e.clientY);
-    }
-
-    StopDrag(e) {
-        document.onmouseup = null;
-        document.onmousemove = null;
-
-        document.body.removeChild(this.Dragger);
-
-        App.ShowFakeModal(null, null);
-        App.SetModal(e.clientX, e.clientY, this.Id); //X, Y, Id
-    }
-
-    Draw(X, Y, Width, Height, Parent = null) {
         if (Parent) {
-            this.element = Common.CloneTemplate("#panel-template", {"header": {"onmousedown": (e) => { Panel.StartDrag(this.Id, e); }}});
+            this.element = Common.CloneTemplate("#panel-template", {"header": {"onmousedown": (e) => this.dragger.StartDrag(e)}});
             Parent.appendChild(this.element);
 
-            this.sideelement = Common.CloneTemplate("#nav-template", {"#toggle-btn": {"onclick": () => { Panel.Toggle(this.Id); }}});
+            this.sideelement = Common.CloneTemplate("#nav-template", {"#toggle-btn": {"onclick": () => this.Toogle()}});
             sidenavlist.appendChild(this.sideelement);
         }
 
@@ -105,14 +46,13 @@ class Panel {
 
         for (let index = 0; index < this.songs.length; index++) {
             let song = this.songs[index];
+            let item = registry.getItem(song);
 
-            panelcontent.appendChild(song.GetTemplate(this.Id));
 
-            this.songs[index] = song;
+            panelcontent.appendChild(item.getTemplate());
         }
 
         this.element.style.display = this.shown ? "flex" : "none";
         return this.shown;
     }
 }
-

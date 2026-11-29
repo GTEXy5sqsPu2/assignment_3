@@ -1,22 +1,11 @@
 class Node {
-    constructor(horizontal)  { //todo: change variable naming and usage
-        if (horizontal == null) horizontal = false;
+    constructor(registry, data)  {
         this.children = [];
-        this.element = null;
+        this.horizontal = true;
 
-        if (typeof(horizontal) == 'object') {
-            this.horizontal = horizontal.horizontal;
-            
-            horizontal.children.forEach((child) => {
-                if (typeof(child) == 'number') {
-                    this.children.push(child);
-                } else {
-                    this.children.push(new Node(child));
-                }
-            });
-        } else {
-            //Either horizontal or vertical
-            this.horizontal = horizontal;
+        if (data) {
+            this.children = data.children;
+            this.horizontal = data.horizontal;
         }
     }
 
@@ -34,9 +23,9 @@ class Node {
         }
     }
 
-    Draw(X, Y, Width, Height, parent) {
-        if (this.horizontal) Width /= this.CountShown();
-        else Height /= this.CountShown();
+    Draw(X, Y, Width, Height, parent, registry) {
+        if (this.horizontal) Width /= this.CountShown(registry);
+        else Height /= this.CountShown(registry);
 
         this.element = Common.CloneTemplate("#node-template");
         parent.appendChild(this.element);
@@ -44,16 +33,11 @@ class Node {
         let hasvisiblechildren = false;
         for (let index = 0; index < this.children.length; index++) {
             const child = this.children[index];
-            
+            let item = registry.getItem(child);
+
             let wasshown = false;
 
-            if (typeof(child) == 'number')
-            {
-                if (Panel.GetPanel(child).Draw(X, Y, Width, Height, this.element)) wasshown = true;
-            } else {
-                //Assume another node because recursive.
-                if (child.Draw(X, Y, Width, Height, this.element)) wasshown = true;
-            }
+            if (item.Draw(X, Y, Width, Height, this.element, registry)) wasshown = true;
 
             if (wasshown) {
                 if (this.horizontal) X += Width;
@@ -65,14 +49,21 @@ class Node {
         return hasvisiblechildren;
     }
 
-    CountShown() {
+    CountShown(registry) {
         let count = 0;
 
         this.children.forEach((child) => {
-            if (typeof(child) == 'number') {
-                if (Panel.GetPanel(child).shown) count++;
-            } else {
-                if (child.CountShown()) count++;
+            let item = registry.getItem(child);
+
+            switch (item.constructor) {
+                case Panel:
+                    if (item.shown) count++;
+                    break;
+                case Node:
+                    if (item.CountShown(registry)) count++;
+                    break;
+                default:
+                    throw "Unknown Type";
             }
         });
 

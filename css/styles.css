@@ -130,15 +130,20 @@ body > main {
     flex-wrap: nowrap;
 }
 
-#drag-window {
+#drag-modal {
     position: absolute;
 
-    width: 100px;
-    height: 100px;
+    width: 150px;
+    height: 150px;
 
     user-select: none;
 
     background-color: var(--base-200);
+
+}
+
+#drag-window {
+    
 
     text-align: center;
 

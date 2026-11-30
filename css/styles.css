@@ -28,12 +28,17 @@ body {
     background-color: var(--base-100);
     color: var(--base-text);
 
-    height: 100vh;
+    height: 100dvh;
     width: 100%;
+
+    min-width: 1280px;
+    min-height: 720px;
 
     display: flex;
     flex-direction: column;
     flex-wrap: nowrap;
+    overflow-y: hidden;
+    overflow-x: scroll;
 }
 
 body > header {
@@ -43,17 +48,31 @@ body > header {
     background-color: var(--base-200);
 }
 
+body > header > nav {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+#search {
+    width: 500px;
+}
+
 body > main {
     flex: 1;
 
     display: flex;
     flex-direction: row;
     flex-wrap: wrap;
+
+    overflow: hidden;
 }
 
 #sidenav {
     height: 100%;
-    width: 300px;    
+    width: 300px;  
+    
+    overflow-y: auto;
 
     background-color: var(--base-200);
 }
@@ -87,17 +106,10 @@ body > main {
     padding: 8px;
 }
 
-body > main > div {
-    height: 100%;
-    min-width: 400px;
-
-    flex: 1;
-}
-
 .panel {
     display: flex;
-    flex-wrap: nowrap;
     flex-direction: column;
+    flex-wrap: nowrap;
     
     width: 100%;
     height: 100%;
@@ -107,20 +119,25 @@ body > main > div {
     border-radius: 5px;
 
     & > header {
-        width: 100%;
         height: 40px;
+        width: 100%;
 
         background-color: var(--base-300);
 
         display: flex;
         flex-direction: row;
         justify-content: space-between; 
-        align-items: center;       
+        align-items: center;   
+        user-select: none;
     }
 
     & > header > * {
         padding: 8px;
     }
+
+    & > div#panel-content > div.card {
+        user-select: none;
+    } 
 }
 
 .node {
@@ -129,19 +146,21 @@ body > main > div {
 
     display: flex;
     flex-wrap: nowrap;
-    gap: 10px;
 }
 
-#drag-window {
+#drag-modal {
     position: absolute;
 
-    width: 100px;
-    height: 100px;
+    width: 150px;
+    height: 150px;
 
     user-select: none;
 
     background-color: var(--base-200);
 
+}
+
+#drag-window {
     text-align: center;
 
     & * {
@@ -149,10 +168,13 @@ body > main > div {
     }
 }
 
+#root-node {
+    flex: 1;
+}
+
 #modal {
     position: absolute;
 
-    user-select: none;
     text-align: center;
 
     &, & * {
@@ -161,8 +183,23 @@ body > main > div {
     }
 }
 
-.panel-content > *:nth-child(2) {
-    background-color: var(--base-300);
+#panel-content {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+    min-height: 0;
+
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+#panel-content > * {
+    flex-shrink: 0;
+}
+
+#panel-content > *:nth-child(odd) {
+    background-color: var(--base-200);
 }
 
 .card {
@@ -179,8 +216,11 @@ body > main > div {
         justify-content: space-between;
     }
 
-    & > div:first > * {
+    & > div:first-child > * {
         text-align: left;
     }
 
+    & > div:last-child > * {
+        text-align: right;
+    }
 }

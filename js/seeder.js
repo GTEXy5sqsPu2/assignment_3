@@ -6,9 +6,9 @@ class Seeder { //Seeder class that runs a DB import when there is no existing da
             loadedsongs.push(songid);
         });
 
-        let panel_a = registry.addItem(new Panel(registry, {songs: loadedsongs, shown: true}));
-        let panel_b = registry.addItem(new Panel(registry));
-        let panel_c = registry.addItem(new Panel(registry));
+        let panel_a = registry.addItem(new Panel(registry, {songs: loadedsongs, shown: true, title:"Library"}));
+        let panel_b = registry.addItem(new Panel(registry, {songs: [], title:"Favorites"}));
+        let panel_c = registry.addItem(new Panel(registry, {songs: [], title:"Playlist 2"}));
 
         let rootnode = registry.addItem(new Node(registry));
         let subnode = registry.addItem(new Node(registry, {children: [panel_b, panel_c], horizontal: false}));

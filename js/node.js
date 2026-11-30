@@ -9,6 +9,13 @@ class Node {
         }
     }
 
+    sanitize() {
+        return {
+            children: this.children,
+            horizontal: this.horizontal,
+        }
+    }
+
     //Either add index or node
     AddChild(object) {
         if (this.children.length == 2) {
@@ -70,32 +77,6 @@ class Node {
         return count;
     }
 
-    CheckBounds(X, Y) {
-        if (!this.element)
-            return false;
-
-        let rect = this.element.getBoundingClientRect();
-        if (X > rect.right || X < rect.left) return false;
-        if (Y > rect.bottom || Y < rect.top) return false;
-
-        //Ok it is in this node.
-        for (let index = 0; index < this.children.length; index++) {
-            const child = this.children[index];
-            
-            if (typeof(child) == 'number') {
-                let childrect = Panel.GetPanel(child).element.getBoundingClientRect();
-                if (X < childrect.right && X > childrect.left &&
-                    Y < childrect.bottom && Y > childrect.top) {
-                    return child; //Number found. Send Back.
-                }
-            } else {
-                return child.CheckBounds(X, Y);
-            }
-        }
-        
-        return false;
-    }
-
     RecheckVisibility() {
         let hidden = true;
         for (let index = 0; index < this.children.length; index++) {
@@ -118,45 +99,6 @@ class Node {
         this.element.style.dislay = hidden ? "block" : "none";
     }
 
-    SetModal(X, Y, Origin, Index) {
-        if (Origin == Index)
-            return; //Never
-
-        for (let childindex = 0; childindex < this.children.length; childindex++) {
-            const child = this.children[childindex];
-
-
-            if (typeof(child) == 'number') {
-                //Check Id
-                if (child == Origin) {
-                    //Cleanup
-                    this.children.splice(childindex, 1);
-                    childindex -= 1;
-
-                }
-
-                if (child == Index)
-                {
-                    //We Found
-                    const rect = Panel.GetPanel(child).element.getBoundingClientRect();
-                    const axis = App.FindAxis(X, Y, rect.left + (rect.width / 2), rect.top + (rect.height / 2));
-                    
-                    let newnode = new Node((axis == "top" || axis == "bottom") ? false : true);
-                    
-                    //order depends on axis
-                    newnode.AddChild(Index);
-                    newnode.children.splice((axis == "top" || axis == "left") ? 0 : 1, 0, Origin);
-
-                    this.children[childindex] = newnode;
-                }
-            } else {
-                //Recursive
-                child.SetModal(X, Y, Origin, Index);
-                this.children[childindex] = child;
-            }
-        }
-    }
-
     Clean() {
         for (let index = 0; index < this.children.length; index++) {
             const child = this.children[index];
@@ -170,5 +112,47 @@ class Node {
                 child.Clean();
             }
         }
+    }
+
+    findItem(registry, X, Y, targettype) {
+        if (!this.element)
+            throw "No Box!";
+
+        for (let index = 0; index < this.children.length; index++) {
+            const id = this.children[index];
+            const child = registry.getItem(id);
+    
+            let found = child.findItem(registry, X, Y, targettype);
+            if (typeof found === 'string') return found;
+            if (found) return id;
+        }
+
+        let rect = this.element.getBoundingClientRect();
+        if (targettype == 'node' && Common.inBounds(X, Y, rect.left, rect.top, rect.right, rect.bottom)) {
+            return registry.getMe('node', this);
+        }
+    }
+
+    move(registry, a_panel_id, b_panel_id, axis) {
+        let count = 0;
+        this.children.forEach(child_id => {
+            if (child_id == a_panel_id) {
+                this.children.splice(count, 1);
+            }
+
+            if (child_id == b_panel_id) {
+                //Migrate into another node.
+                let children = [a_panel_id, b_panel_id];
+                if (axis == 'left' || axis == 'top')
+                    children = children.reverse();
+
+                let new_node_id = registry.addItem(new Node(registry, {children: children, horizontal: !(axis == 'top' || axis == 'bottom')}));
+                
+                this.children[count] = new_node_id;
+                let myid = registry.getMe('node', this);
+                registry.setItem(myid, this);
+            }
+            count++;
+        })    
     }
 }

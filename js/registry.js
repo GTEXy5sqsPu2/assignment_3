@@ -21,9 +21,15 @@ class Registry {
 
     //Object such as playlists don't store the song data just its ID.
 
-    constructor() {
+    constructor(ondatachanged) {
         this.data = {};
         this.counters = {};
+        this.ondatachanged = ondatachanged;
+        this.search = "";
+    }
+
+    getId(type, internal_id) {
+        return String(type) + ":" + String(internal_id);
     }
 
     load() {
@@ -36,7 +42,7 @@ class Registry {
             //2.Yes Parse some how
             for (const [type, value] of Object.entries(Data)) {
                 for (const [internal_id, item] of Object.entries(value)) {
-                    const ID = String(type) + ":" + String(internal_id);
+                    const ID = this.getId(type, internal_id);
                     
                     switch (type) {
                         case 'song':
@@ -66,7 +72,27 @@ class Registry {
     save() {
         if (Object.keys(this.data).length == 0) return; //always save something
 
-        localStorage.setItem("appdata", JSON.stringify(this.data));
+        //rebuild data to prevent issues.
+        let structure = {};
+        for (const [type, value] of Object.entries(this.data)) {
+            let items = {};
+            for (const [internal_id, item] of Object.entries(value)) {
+                items[internal_id] = item.sanitize();
+            }
+
+            structure[type] = items;
+        }
+
+        localStorage.setItem("appdata", JSON.stringify(structure));
+    }
+
+    loglayout() {
+        Object.values(this.data['node']).forEach(element => {
+            console.log(element.sanitize());
+        });
+        Object.values(this.data['panel']).forEach(element => {
+            console.log(element.sanitize());
+        });
     }
 
     //Adds an item and returns the Unique ID
@@ -93,11 +119,17 @@ class Registry {
         }
         const internal_id = this.counters[type];
 
-        const ID = String(type) + ":" + String(internal_id);
+        const ID = this.getId(type, internal_id);
 
         this.setItem(ID, item);
 
+        this.ondatachanged();
+
         return ID;
+    }
+
+    getCount(type) {
+        return this.counters[type] - 1; //It starts at one.
     }
 
     setItem(id, item) {
@@ -113,6 +145,8 @@ class Registry {
             this.counters[type] = key + 1;
 
         this.data[type][key] = item;
+
+        this.ondatachanged();
     }
 
     getItem(id) {
@@ -128,5 +162,14 @@ class Registry {
         const key = id.split(':')[1];
 
         delete this.data[type][key];
+        this.ondatachanged();
+    }
+
+    getMe(type, me) {
+        return type + ":" + Object.keys(this.data[type]).find(key => this.data[type][key] === me);
+    }
+
+    findItem(X, Y, targettype) {
+        return this.getItem('node:1').findItem(this, X, Y, targettype);
     }
 }

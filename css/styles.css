@@ -31,10 +31,14 @@ body {
     height: 100dvh;
     width: 100%;
 
+    min-width: 1280px;
+    min-height: 720px;
+
     display: flex;
     flex-direction: column;
     flex-wrap: nowrap;
-    overflow: hidden;
+    overflow-y: hidden;
+    overflow-x: scroll;
 }
 
 body > header {
@@ -42,6 +46,16 @@ body > header {
     width: 100%;
 
     background-color: var(--base-200);
+}
+
+body > header > nav {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+#search {
+    width: 500px;
 }
 
 body > main {
@@ -93,7 +107,6 @@ body > main {
 }
 
 .panel {
-
     display: flex;
     flex-direction: column;
     flex-wrap: nowrap;
@@ -115,11 +128,16 @@ body > main {
         flex-direction: row;
         justify-content: space-between; 
         align-items: center;   
+        user-select: none;
     }
 
     & > header > * {
         padding: 8px;
     }
+
+    & > div#panel-content > div.card {
+        user-select: none;
+    } 
 }
 
 .node {
@@ -143,8 +161,6 @@ body > main {
 }
 
 #drag-window {
-    
-
     text-align: center;
 
     & * {
@@ -159,7 +175,6 @@ body > main {
 #modal {
     position: absolute;
 
-    user-select: none;
     text-align: center;
 
     &, & * {
